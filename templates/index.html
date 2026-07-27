@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>健身监督软件V5 - By 小红书@爱学习的乔同学</title>
+    <style>
+        :root {
+            --bg-color: #f7f9fc;
+            --card-bg: #ffffff;
+            --primary: #8ecae6; /* 浅蓝 */
+            --primary-dark: #219ebc;
+            --accent: #ffb703; /* 活力黄 */
+            --danger: #ff8fa3; /* 柔和红 */
+            --text-main: #2b2d42;
+            --text-sub: #8d99ae;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--text-main);
+        }
+
+        .date-display {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 350px;
+            box-shadow: 0 10px 25px rgba(142, 202, 230, 0.15);
+            margin-bottom: 20px;
+            text-align: center;
+            box-sizing: border-box;
+            transition: transform 0.2s;
+        }
+
+        /* 警告卡片 */
+        .alert-card {
+            background: #fff0f3;
+            border: 1px solid var(--danger);
+        }
+        .alert-title {
+            color: #d90429;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(33, 158, 188, 0.3);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-upload {
+            background: var(--text-sub);
+            margin-top: 10px;
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+
+        /* 运动展示 */
+        .workout-type {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 10px 0;
+        }
+
+        .workout-detail {
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .penalty-tag {
+            display: inline-block;
+            background: #fff3cd;
+            color: #856404;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        /* 状态图标 */
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* 日历样式 */
+        .calendar-container {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            border-radius: 8px;
+            background: #f1f3f5;
+            color: #adb5bd;
+        }
+
+        .cal-day.done {
+            background: var(--primary);
+            color: white;
+        }
+
+        .cal-day.today {
+            border: 2px solid var(--accent);
+        }
+
+        .cal-day.backfill {
+            background: #fff3cd;
+            color: #856404;
+            cursor: pointer;
+            border: 1px dashed #ffc107;
+        }
+
+        .cal-day.backfill:active {
+            transform: scale(0.95);
+        }
+
+        .cal-day.hyrox {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+        }
+
+        /* HYROX 相关 */
+        .hyrox-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .hyrox-item {
+            background: #f8f5ff;
+            border: 1px solid #e9d5ff;
+            border-radius: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            text-align: left;
+        }
+
+        .hyrox-item.done {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .hyrox-item .item-name {
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        .hyrox-item.done .item-name {
+            color: #16a34a;
+        }
+
+        .btn-hyrox {
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-custom {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.3);
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            border-color: var(--primary-dark);
+            color: var(--primary-dark);
+            background: #e0f2fe;
+        }
+
+        .mode-btn.hyrox-active {
+            border-color: #7c3aed;
+            color: #7c3aed;
+            background: #f3e8ff;
+        }
+
+        /* 自定义运动类型选择 */
+        .type-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #ced4da;
+            font-size: 1rem;
+            margin-top: 10px;
+            box-sizing: border-box;
+            background: white;
+        }
+
+        .custom-result {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        /* 补打卡弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            width: 90%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .modal-box h3 {
+            margin: 0 0 10px 0;
+            color: var(--text-main);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            float: right;
+            color: var(--text-sub);
+            margin-top: -5px;
+        }
+
+        /* 上传表单 */
+        #file-input {
+            display: none;
+        }
+
+        .upload-label {
+            display: block;
+            background: #e9ecef;
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 15px;
+            cursor: pointer;
+            border: 2px dashed #ced4da;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>💪 健身监督软件V5 - By 小红书@爱学习的乔同学</h1>
+    <div class="date-display">{{ date }} (04:00 结算)</div>
+
+    {% if weekly_penalty %}
+    <div class="card alert-card">
+        <div class="alert-title">⚠️ 周一结算提醒</div>
+        <p>上周您只完成了 {{ last_week_count }} 次运动（少于{{ weekly_required }}次）。</p>
+        <p style="font-size: 0.8rem; color: #666;">（HYROX完成可额外抵扣1天）</p>
+        <p><strong>请自觉发送 30 元红包！</strong> 💸</p>
+    </div>
+    {% endif %}
+
+    {% if weight_weekly_penalty %}
+    <div class="card alert-card">
+        <div class="alert-title">⚠️ 体重周结算提醒</div>
+
+        {% if weight_last_week_range %}
+            <p>结算周：{{ weight_last_week_range }}</p>
+            <p>上周目标：≤ {{ weight_last_week_target }} kg</p>
+
+            {% if weight_last_week_weight is not none %}
+                <p>上周记录体重：{{ weight_last_week_weight }} kg（未达标）</p>
+            {% else %}
+                <p>上周未上传体重截图（未达标）</p>
+            {% endif %}
+
+            <p><strong>请自觉罚款 {{ weight_penalty_amount }} 元！</strong> 💸</p>
+        {% else %}
+            <p><strong>检测到有未结算/未达标体重周。</strong></p>
+            <p><strong>本次新增 {{ weight_new_penalties_count }} 次罚款，共 {{ weight_new_penalties_amount }} 元。</strong></p>
+        {% endif %}
+
+        {% if weight_delay_weeks > 0 %}
+            <p style="font-size: 0.8rem; color: #999; margin-bottom: 0;">
+                由于未达标，最终目标日期已顺延 {{ weight_delay_weeks }} 周。
+            </p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card">
+        {% if log %}
+            <div class="status-icon">✅</div>
+            <h2>今日已完成{% if log.is_hyrox %} <span class="hyrox-badge">HYROX</span>{% endif %}{% if log.is_custom %} (自定义){% endif %}</h2>
+            <p>截图已上传，继续保持！</p>
+
+        {% elif hyrox %}
+            {# HYROX 挑战进行中 #}
+            <div class="hyrox-badge" style="font-size: 1rem; padding: 5px 15px;">HYROX 挑战</div>
+            <p style="margin: 10px 0 5px 0; font-size: 0.9rem;">
+                共 {{ hyrox.num_exercises }} 项运动，全部完成才算过关
+            </p>
+            <div class="penalty-tag" style="background: #f3e8ff; color: #7c3aed;">
+                若未完成需发红包: {{ hyrox.total_penalty }} 元
+            </div>
+
+            {% for item in hyrox['items'] %}
+            <div class="hyrox-item {{ 'done' if item.completed else '' }}">
+                <div class="item-name">
+                    {{ loop.index }}. {{ item.name }}
+                    {% if item.completed %}✅{% endif %}
+                </div>
+                {% if item.display_dist %}
+                <div style="font-size: 0.85rem; color: #666; margin-top: 3px;">
+                    目标：{{ item.display_dist }} {{ item.unit }}（{{ item.multiplier }}x）
+                </div>
+                {% else %}
+                <div style="font-size: 0.85rem; color: #666; margin-top: 3px;">
+                    强度系数：{{ item.multiplier }}x
+                </div>
+                {% endif %}
+
+                {% if not item.completed %}
+                <form action="{{ url_for('upload_hyrox', item_id=item.id) }}" method="post" enctype="multipart/form-data" style="margin-top: 8px;">
+                    <label for="hyrox-file-{{ item.id }}" class="upload-label" style="font-size: 0.85rem; padding: 8px; margin: 0;">
+                        📷 上传截图
+                    </label>
+                    <input id="hyrox-file-{{ item.id }}" type="file" name="screenshot" accept="image/*"
+                           style="display:none" onchange="this.form.submit()">
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if hyrox.completed %}
+                <div style="margin-top: 15px; color: #16a34a; font-weight: 700;">🎉 HYROX 全部完成！额外抵扣1天！</div>
+            {% endif %}
+
+        {% elif challenge %}
+            <div>今日任务</div>
+            <div class="workout-type">{{ challenge.name }}</div>
+
+            {% if challenge.distance %}
+            <div class="workout-detail">目标：{{ challenge.distance }} {{ challenge.unit }}</div>
+            {% endif %}
+
+            <div class="penalty-tag">
+                若未完成需发红包: {{ challenge.penalty }} 元
+            </div>
+
+            <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                <label for="file-input" class="upload-label">
+                    📷 点击上传运动截图
+                </label>
+                <input id="file-input" type="file" name="screenshot" accept="image/*" onchange="this.form.submit()">
+            </form>
+
+        {% else %}
+            <div class="status-icon">🎲</div>
+            <p>准备好开始今天的挑战了吗？</p>
+            <p style="font-size: 0.8rem; color: #999;">点击后今日任务将锁定，不可更改。</p>
+
+            <div class="mode-toggle" id="mode-toggle">
+                <button class="mode-btn active" onclick="setMode('normal')" id="mode-normal">普通模式</button>
+                <button class="mode-btn" onclick="setMode('hyrox')" id="mode-hyrox">HYROX模式</button>
+            </div>
+
+            <div id="normal-mode">
+                <p style="font-size: 0.75rem; color: #999; margin: 0 0 5px 0;">
+                    每周前2次随机必出力量训练（上肢+核心 / 下肢各一次），之后从有氧池随机
+                </p>
+                <form action="{{ url_for('randomize') }}" method="post">
+                    <button type="submit" class="btn">🎲 随机化今日运动</button>
+                </form>
+            </div>
+
+            <div id="hyrox-mode" style="display: none;">
+                <p style="font-size: 0.8rem; color: #7c3aed; margin: 0 0 5px 0;">
+                    随机3-4种运动 | 强度0.5x~1.5x | 每周至少1次
+                </p>
+                <p style="font-size: 0.75rem; color: #999; margin: 0 0 10px 0;">
+                    完成后可抵扣1天运动 | 不可补卡
+                </p>
+                <form action="{{ url_for('randomize_hyrox') }}" method="post">
+                    <button type="submit" class="btn btn-hyrox">⚡ 开始 HYROX 挑战</button>
+                </form>
+            </div>
+        {% endif %}
+    </div>
+
+    {# ===== 自定义运动卡片（随机前后都可见，只要今天没打卡） ===== #}
+    {% if not log and not hyrox %}
+    <div class="card">
+        <div style="font-size: 1rem; font-weight: 600;">🏃 自定义运动</div>
+        <p style="font-size: 0.8rem; color: #999; margin: 5px 0 10px 0;">
+            上传自定义运动截图，自动OCR识别运动类型
+        </p>
+
+        <div id="custom-upload-area">
+            <label for="custom-file-input" class="upload-label" style="border-color: #f59e0b;">
+                📷 点击上传自定义运动截图
+            </label>
+            <input id="custom-file-input" type="file" accept="image/*" style="display:none"
+                   onchange="uploadCustomExercise(this)">
+        </div>
+
+        <div id="custom-loading" style="display: none; margin: 15px 0;">
+            <p>⏳ 正在OCR识别运动类型...</p>
+        </div>
+
+        <div id="custom-result" style="display: none;">
+            <div class="custom-result">
+                <p id="custom-detected-text" style="margin: 0 0 10px 0; font-weight: 600;"></p>
+                <p style="font-size: 0.85rem; color: #666; margin: 0 0 10px 0;">请确认或选择运动类型：</p>
+                <select id="custom-type-select" class="type-select">
+                    {% for key, name in fitness_types.items() %}
+                    <option value="{{ key }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <form id="custom-confirm-form" action="{{ url_for('custom_exercise_confirm') }}" method="post">
+                <input type="hidden" name="type_key" id="custom-type-key">
+                <input type="hidden" name="filename" id="custom-filename">
+                <button type="submit" class="btn btn-custom" onclick="document.getElementById('custom-type-key').value=document.getElementById('custom-type-select').value;">
+                    ✅ 确认自定义运动
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 新增：每周体重目标卡片（不改配色/适配，只复用现有 card 样式） -->
+    <div class="card">
+        <div>本周体重目标</div>
+        <div class="workout-type" style="font-size: 1.6rem;">≤ {{ weight_target }} kg</div>
+
+        <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: #999;">
+            周期：{{ weight_week_start }} ~ {{ weight_week_end }}（周一 04:00 结算）
+        </p>
+
+        <p style="margin: 10px 0 0 0; font-size: 0.85rem; color: #999;">
+            最终目标：{{ weight_final_date }} 达到 60 kg
+            {% if weight_delay_weeks > 0 %}
+                （已顺延 {{ weight_delay_weeks }} 周）
+            {% endif %}
+        </p>
+
+        {% if weekly_weight_log %}
+            {% if weight_achieved %}
+                <div class="status-icon">✅</div>
+                <h2 style="margin: 0;">本周已达标</h2>
+            {% else %}
+                <div class="status-icon">⏳</div>
+                <h2 style="margin: 0;">本周未达标</h2>
+            {% endif %}
+
+            <p style="margin-top: 10px;">
+                当前记录体重：<strong>
+                    {% if weight_value is not none %}
+                        {{ weight_value }} kg
+                    {% else %}
+                        （未识别/未填写）
+                    {% endif %}
+                </strong>
+            </p>
+
+            {% if weekly_weight_log.ocr_weight is not none %}
+                <p style="font-size: 0.8rem; color: #999; margin-top: 0;">
+                    OCR识别：{{ weekly_weight_log.ocr_weight }} kg（可修改）
+                </p>
+            {% else %}
+                <p style="font-size: 0.8rem; color: #999; margin-top: 0;">
+                    OCR未识别到体重，请手动输入（可修改）
+                </p>
+            {% endif %}
+
+            <form action="{{ url_for('update_weight') }}" method="post">
+                <input type="hidden" name="week_start" value="{{ weight_week_start_full }}">
+                <input
+                    type="number"
+                    step="0.1"
+                    name="user_weight"
+                    value="{% if weight_value is not none %}{{ weight_value }}{% endif %}"
+                    placeholder="例如：72.3"
+                    style="width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ced4da; box-sizing: border-box; font-size: 1rem; margin-top: 10px;"
+                >
+                <button type="submit" class="btn btn-upload">保存/修改体重</button>
+            </form>
+
+            {% if weekly_weight_log.image_path %}
+                <p style="font-size: 0.8rem; margin: 8px 0 0 0;">
+                    <a href="{{ url_for('static', filename='uploads/' + weekly_weight_log.image_path) }}"
+                       target="_blank"
+                       style="color: var(--primary-dark); text-decoration: none;">
+                        查看本周体重截图
+                    </a>
+                </p>
+            {% endif %}
+
+            <form action="{{ url_for('upload_weight') }}" method="post" enctype="multipart/form-data">
+                <label for="weight-file-input" class="upload-label">
+                    ⚖️ 重新上传体重截图（会重新OCR）
+                </label>
+                <input id="weight-file-input" type="file" name="weight_screenshot" accept="image/*" onchange="this.form.submit()">
+            </form>
+
+        {% else %}
+            <div class="status-icon">⚖️</div>
+            <p>本周还没有上传体重截图。</p>
+
+            <form action="{{ url_for('upload_weight') }}" method="post" enctype="multipart/form-data">
+                <label for="weight-file-input" class="upload-label">
+                    ⚖️ 点击上传体重截图（自动OCR，可手动修改）
+                </label>
+                <input id="weight-file-input" type="file" name="weight_screenshot" accept="image/*" onchange="this.form.submit()">
+            </form>
+        {% endif %}
+    </div>
+
+    <div class="card" style="padding: 15px;">
+        <h3 style="margin: 0 0 10px 0; font-size: 1rem;">过去30天记录</h3>
+        <p style="font-size: 0.75rem; color: var(--text-sub); margin: 0 0 4px 0;">🟡 黄色 = 可补打卡 | 🔵 蓝色 = 普通打卡 | 🟣 紫色 = HYROX</p>
+        <div class="calendar-container">
+            {% for day in calendar %}
+            {% if day.can_backfill %}
+            <div class="cal-day backfill {{ 'today' if day.is_today else '' }}"
+                 onclick="openBackfill('{{ day.date_full }}', '{{ day.date }}')">
+                {{ day.date }}
+            </div>
+            {% elif day.is_hyrox %}
+            <div class="cal-day hyrox {{ 'today' if day.is_today else '' }}">
+                {{ day.date }}
+            </div>
+            {% else %}
+            <div class="cal-day {{ 'done' if day.done else '' }} {{ 'today' if day.is_today else '' }}">
+                {{ day.date }}
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 补打卡弹窗 -->
+    <div class="modal-overlay" id="backfill-modal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeBackfill()">✕</button>
+            <h3>📅 补打卡</h3>
+            <p id="backfill-date-label" style="color: var(--text-sub); font-size: 0.9rem;"></p>
+            <p style="font-size: 0.85rem; color: #999; margin: 0 0 15px 0;">上传当天运动截图即可完成补打卡，不影响随机概率。</p>
+            <form id="backfill-form" action="{{ url_for('backfill') }}" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="date_str" id="backfill-date-input">
+                <label for="backfill-file-input" class="upload-label">
+                    📷 点击选择截图
+                </label>
+                <input id="backfill-file-input" type="file" name="screenshot" accept="image/*"
+                       style="display:none" onchange="document.getElementById('backfill-form').submit()">
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 补打卡弹窗
+        function openBackfill(dateFull, dateShort) {
+            document.getElementById('backfill-date-input').value = dateFull;
+            document.getElementById('backfill-date-label').textContent = dateFull;
+            document.getElementById('backfill-modal').classList.add('active');
+        }
+        function closeBackfill() {
+            document.getElementById('backfill-modal').classList.remove('active');
+            document.getElementById('backfill-file-input').value = '';
+        }
+        document.getElementById('backfill-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeBackfill();
+        });
+
+        // 模式切换（普通 / HYROX）
+        function setMode(mode) {
+            var normalEl = document.getElementById('normal-mode');
+            var hyroxEl = document.getElementById('hyrox-mode');
+            var btnNormal = document.getElementById('mode-normal');
+            var btnHyrox = document.getElementById('mode-hyrox');
+
+            if (!normalEl || !hyroxEl) return;
+
+            if (mode === 'hyrox') {
+                normalEl.style.display = 'none';
+                hyroxEl.style.display = 'block';
+                btnNormal.classList.remove('active');
+                btnHyrox.classList.add('hyrox-active');
+            } else {
+                normalEl.style.display = 'block';
+                hyroxEl.style.display = 'none';
+                btnNormal.classList.add('active');
+                btnHyrox.classList.remove('hyrox-active');
+            }
+        }
+
+        // 自定义运动上传 + OCR
+        function uploadCustomExercise(input) {
+            if (!input.files || !input.files[0]) return;
+
+            var formData = new FormData();
+            formData.append('screenshot', input.files[0]);
+
+            document.getElementById('custom-upload-area').style.display = 'none';
+            document.getElementById('custom-loading').style.display = 'block';
+            document.getElementById('custom-result').style.display = 'none';
+
+            fetch('{{ url_for("custom_exercise_ocr") }}', {
+                method: 'POST',
+                body: formData
+            })
+            .then(function(resp) { return resp.json(); })
+            .then(function(data) {
+                document.getElementById('custom-loading').style.display = 'none';
+
+                if (!data.success) {
+                    alert('上传失败：' + (data.error || '未知错误'));
+                    document.getElementById('custom-upload-area').style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('custom-filename').value = data.filename;
+                document.getElementById('custom-result').style.display = 'block';
+
+                var detectedText = document.getElementById('custom-detected-text');
+                var typeSelect = document.getElementById('custom-type-select');
+
+                if (data.detected_type) {
+                    detectedText.textContent = '🔍 OCR识别结果：' + data.detected_name;
+                    detectedText.style.color = '#16a34a';
+                    typeSelect.value = data.detected_type;
+                } else {
+                    detectedText.textContent = '🔍 OCR未能识别运动类型，请手动选择';
+                    detectedText.style.color = '#d97706';
+                }
+            })
+            .catch(function(err) {
+                document.getElementById('custom-loading').style.display = 'none';
+                document.getElementById('custom-upload-area').style.display = 'block';
+                alert('网络错误：' + err.message);
+            });
+        }
+    </script>
+
+</body>
+</html>
